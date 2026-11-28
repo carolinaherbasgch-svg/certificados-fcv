@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verificación de Certificados</title>
+<title>Certificados – Campaña Antirrábica FCV</title>
 <meta name="robots" content="noindex">
 <style>
   :root{ --guindo:#7A1C24; --plomo:#4A4F55; --plomo2:#6E737B; --gris:#F4F4F5; --linea:#E1E2E4; --texto:#1F2226; --ok:#2E6B3A; --okf:#EAF4EC; --mal:#9B1C1C; --malf:#FBECEC; }
@@ -14,22 +14,30 @@
   .top img{ height:62px; }
   .top .u{ font-family:Georgia, 'Times New Roman', serif; font-weight:700; color:var(--guindo); font-size:17px; line-height:1.2; }
   .top .f{ font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--plomo); margin-top:3px; }
-  main{ max-width:720px; margin:0 auto; padding:24px 16px 48px; }
+  main{ max-width:720px; margin:0 auto; padding:22px 16px 48px; }
   h1{ font-family:Georgia, serif; font-size:22px; color:var(--plomo); margin:0 0 4px; }
-  .sub{ color:var(--plomo2); font-size:14px; margin:0 0 20px; }
+  .sub{ color:var(--plomo2); font-size:14px; margin:0 0 18px; }
+  .tabs{ display:flex; gap:0; margin-bottom:-1px; }
+  .tabs button{ flex:1; background:#E9EAEC; color:var(--plomo); border:1px solid var(--linea); border-bottom:0; padding:12px 8px; font-size:15px; font-weight:600; cursor:pointer; border-radius:6px 6px 0 0; }
+  .tabs button[aria-selected="true"]{ background:#fff; color:var(--guindo); }
   .card{ background:#fff; border:1px solid var(--linea); border-radius:6px; padding:20px; margin-bottom:18px; }
-  form{ display:flex; gap:8px; flex-wrap:wrap; }
-  input{ flex:1 1 220px; font-size:17px; padding:11px 12px; border:1px solid #C9CBCF; border-radius:4px; letter-spacing:.06em; text-transform:uppercase; }
-  button{ font-size:16px; padding:11px 18px; border:0; border-radius:4px; background:var(--guindo); color:#fff; cursor:pointer; }
+  .tabcard{ border-radius:0 0 6px 6px; }
+  label{ display:block; font-size:13px; color:var(--plomo); margin:0 0 5px; font-weight:600; }
+  .row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+  input{ width:100%; font-size:17px; padding:11px 12px; border:1px solid #C9CBCF; border-radius:4px; }
+  input.code{ letter-spacing:.06em; text-transform:uppercase; margin-bottom:14px; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:16px; padding:12px 20px; border:0; border-radius:4px; background:var(--guindo); color:#fff; cursor:pointer; text-decoration:none; font-weight:600; }
+  .btn[disabled]{ opacity:.6; cursor:wait; }
+  .ayuda{ font-size:12.5px; color:var(--plomo2); margin:10px 0 0; line-height:1.5; }
   .estado{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; padding:12px 14px; border-radius:4px; margin-bottom:16px; }
   .ok .estado{ background:var(--okf); color:var(--ok); }
   .mal .estado{ background:var(--malf); color:var(--mal); }
-  dl{ display:grid; grid-template-columns:max-content 1fr; gap:8px 16px; margin:0; font-size:15px; }
+  dl{ display:grid; grid-template-columns:max-content 1fr; gap:8px 16px; margin:0 0 18px; font-size:15px; }
   dt{ color:var(--plomo2); }
   dd{ margin:0; font-weight:600; }
-  dd.nom{ font-family:Georgia, serif; font-size:19px; color:var(--texto); }
+  dd.nom{ font-family:Georgia, serif; font-size:19px; }
   .nota{ font-size:12.5px; color:var(--plomo2); line-height:1.5; }
-  @media (max-width:480px){ dl{ grid-template-columns:1fr; gap:2px; } dd{ margin-bottom:8px; } .top .u{ font-size:15px; } }
+  @media (max-width:520px){ .row{ grid-template-columns:1fr; } dl{ grid-template-columns:1fr; gap:2px; } dd{ margin-bottom:8px; } .top .u{ font-size:15px; } }
   [hidden]{ display:none !important; }
 </style>
 </head>
@@ -40,11 +48,31 @@
   <div class="f">Facultad de Ciencias Veterinarias</div></div>
 </div></header>
 <main>
-  <h1>Verificación de certificados</h1>
+  <h1>Certificados de Extensión Universitaria</h1>
   <p class="sub">Campaña Departamental de Vacunación Antirrábica · 24 de octubre de 2026</p>
 
-  <div class="card">
-    <form id="f"><input id="c" placeholder="FCV26-XXXXXX" autocomplete="off" aria-label="Código de verificación"><button>Verificar</button></form>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t1" aria-selected="true">Descargar mi certificado</button>
+    <button role="tab" id="t2" aria-selected="false">Verificar un certificado</button>
+  </div>
+
+  <div class="card tabcard" id="p1">
+    <form id="f1">
+      <div class="row">
+        <div><label for="reg">Número de registro universitario</label><input id="reg" inputmode="numeric" autocomplete="off" placeholder="Ej. 223158690"></div>
+        <div><label for="ape">Primer apellido</label><input id="ape" autocomplete="off" placeholder="Ej. Rojas"></div>
+      </div>
+      <button class="btn">Buscar mi certificado</button>
+    </form>
+    <p class="ayuda">Escriba su registro y su primer apellido (con o sin tildes, en mayúsculas o minúsculas).</p>
+  </div>
+
+  <div class="card tabcard" id="p2" hidden>
+    <form id="f2">
+      <label for="c">Código de verificación (está debajo del código QR del certificado)</label>
+      <input id="c" class="code" placeholder="FCV26-XXXXXX" autocomplete="off">
+      <button class="btn">Verificar</button>
+    </form>
   </div>
 
   <div class="card ok" id="ok" hidden>
@@ -59,47 +87,87 @@
       <dt>Emitido</dt><dd>Santa Cruz de la Sierra, noviembre del 2026</dd>
       <dt>Código</dt><dd id="cc"></dd>
     </dl>
+    <button class="btn" id="dl">⬇ Descargar certificado (PDF)</button>
+    <p class="ayuda" id="dlmsg"></p>
   </div>
 
   <div class="card mal" id="mal" hidden>
-    <div class="estado">✖ Código no encontrado</div>
-    <p class="nota">Revise que el código esté escrito exactamente como aparece en el certificado (por ejemplo FCV26-7KQ2MX). Si el problema persiste, comuníquese con la Dirección de Carrera de Medicina Veterinaria y Zootecnia.</p>
+    <div class="estado">✖ No se encontró el certificado</div>
+    <p class="nota" id="malmsg"></p>
   </div>
 
-  <p class="nota">Esta página confirma la autenticidad de los certificados emitidos por la Facultad de Ciencias Veterinarias. Los datos de cada certificado solo pueden consultarse con su código de verificación.</p>
+  <p class="nota">Esta página permite a cada estudiante descargar su certificado y a cualquier institución verificar su autenticidad. Los certificados están protegidos: solo se puede acceder a cada uno con los datos de su titular o con su código de verificación. Consultas: Dirección de Carrera de Medicina Veterinaria y Zootecnia.</p>
 </main>
 <script src="datos.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const enc = s => new TextEncoder().encode(s);
-async function sha(s){ return new Uint8Array(await crypto.subtle.digest('SHA-256', enc(s))); }
+const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', typeof s === 'string' ? enc(s) : s));
 const hex = b => [...b].map(x => x.toString(16).padStart(2,'0')).join('');
-function norm(c){
-  c = (c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if (c.startsWith('FCV26')) c = c.slice(5);
-  return c ? 'FCV26-' + c : '';
+const b64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+async function aes(keyBytes, data){
+  const key = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:data.slice(0,12)}, key, data.slice(12)));
 }
-async function verificar(raw){
-  const c = norm(raw);
-  $('ok').hidden = $('mal').hidden = true;
-  if (!c) return;
+const sinTildes = s => (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+function normCode(c){ c = (c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if (c.startsWith('FCV26')) c = c.slice(5); return c ? 'FCV26-' + c : ''; }
+
+let actual = null;
+function ocultar(){ $('ok').hidden = $('mal').hidden = true; $('dlmsg').textContent = ''; }
+function mostrar(d){
+  actual = d;
+  $('n').textContent = d.n; $('cs').textContent = d.c || '—'; $('cc').textContent = d.code;
+  $('r').textContent = d.r; $('r').hidden = $('rl').hidden = !d.r;
+  $('ok').hidden = false; $('ok').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function error(msg){ $('malmsg').textContent = msg; $('mal').hidden = false; }
+
+async function buscar(prefijo, secreto){
+  const id = hex(await sha('id|' + prefijo + secreto)).slice(0,24);
+  const blob = (window.CERT_DATA||{})[id];
+  if (!blob) return null;
+  const pt = await aes(await sha('key|' + prefijo + secreto), b64(blob));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+async function porCodigo(raw){
+  ocultar(); const c = normCode(raw); if (!c) return;
   $('c').value = c;
-  try{
-    const id = hex(await sha('id|' + c)).slice(0,24);
-    const blob = (window.CERT_DATA||{})[id];
-    if (!blob) { $('mal').hidden = false; return; }
-    const raw8 = Uint8Array.from(atob(blob), ch => ch.charCodeAt(0));
-    const key = await crypto.subtle.importKey('raw', await sha('key|' + c), 'AES-GCM', false, ['decrypt']);
-    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv: raw8.slice(0,12)}, key, raw8.slice(12));
-    const d = JSON.parse(new TextDecoder().decode(pt));
-    $('n').textContent = d.n; $('cs').textContent = d.c || '—'; $('cc').textContent = c;
-    $('r').textContent = d.r; $('r').hidden = $('rl').hidden = !d.r;
-    $('ok').hidden = false;
-  } catch(e){ $('mal').hidden = false; }
+  try{ const d = await buscar('', c); d ? mostrar(d) : error('Revise que el código esté escrito exactamente como aparece en el certificado (por ejemplo FCV26-7KQ2MX).'); }
+  catch(e){ error('No se pudo verificar el código.'); }
 }
-$('f').addEventListener('submit', e => { e.preventDefault(); verificar($('c').value); history.replaceState(null,'','?c=' + norm($('c').value)); });
+async function porRegistro(){
+  ocultar();
+  const r = ($('reg').value||'').replace(/\D/g,'');
+  const a = sinTildes(($('ape').value||'').trim().split(/\s+/)[0]).replace(/[^A-Z]/g,'');
+  if (!r || !a) { error('Complete el número de registro y el primer apellido.'); return; }
+  try{ const d = await buscar('reg|', r + '|' + a); d ? mostrar(d) : error('No hay un certificado con ese registro y apellido. Revise los datos; si el problema continúa, comuníquese con la Dirección de Carrera.'); }
+  catch(e){ error('No se pudo realizar la búsqueda.'); }
+}
+
+$('dl').addEventListener('click', async () => {
+  if (!actual) return;
+  const b = $('dl'); b.disabled = true; $('dlmsg').textContent = 'Preparando el PDF…';
+  try{
+    const res = await fetch(actual.f); if (!res.ok) throw 0;
+    const pdf = await aes(b64(actual.k), new Uint8Array(await res.arrayBuffer()));
+    const url = URL.createObjectURL(new Blob([pdf], {type:'application/pdf'}));
+    const a = document.createElement('a'); a.href = url; a.download = actual.fn; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $('dlmsg').textContent = 'Descarga iniciada: ' + actual.fn;
+  } catch(e){ $('dlmsg').textContent = 'No se pudo descargar el certificado. Intente nuevamente en unos minutos.'; }
+  b.disabled = false;
+});
+
+function tab(n){
+  $('t1').setAttribute('aria-selected', n===1); $('t2').setAttribute('aria-selected', n===2);
+  $('p1').hidden = n!==1; $('p2').hidden = n!==2; ocultar();
+}
+$('t1').onclick = () => tab(1); $('t2').onclick = () => tab(2);
+$('f1').addEventListener('submit', e => { e.preventDefault(); porRegistro(); });
+$('f2').addEventListener('submit', e => { e.preventDefault(); porCodigo($('c').value); history.replaceState(null,'','?c=' + normCode($('c').value)); });
 const q = new URLSearchParams(location.search).get('c');
-if (q) verificar(q);
+if (q) { tab(2); porCodigo(q); }
 </script>
 </body>
 </html>
