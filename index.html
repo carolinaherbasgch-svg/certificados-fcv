@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificación de Certificados</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{ --guindo:#7A1C24; --plomo:#4A4F55; --plomo2:#6E737B; --gris:#F4F4F5; --linea:#E1E2E4; --texto:#1F2226; --ok:#2E6B3A; --okf:#EAF4EC; --mal:#9B1C1C; --malf:#FBECEC; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:'Segoe UI', Roboto, Arial, sans-serif; color:var(--texto); background:var(--gris); }
+  header{ background:#fff; border-bottom:4px solid var(--guindo); }
+  .top{ max-width:720px; margin:0 auto; padding:16px; display:flex; align-items:center; gap:14px; }
+  .top img{ height:62px; }
+  .top .u{ font-family:Georgia, 'Times New Roman', serif; font-weight:700; color:var(--guindo); font-size:17px; line-height:1.2; }
+  .top .f{ font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--plomo); margin-top:3px; }
+  main{ max-width:720px; margin:0 auto; padding:24px 16px 48px; }
+  h1{ font-family:Georgia, serif; font-size:22px; color:var(--plomo); margin:0 0 4px; }
+  .sub{ color:var(--plomo2); font-size:14px; margin:0 0 20px; }
+  .card{ background:#fff; border:1px solid var(--linea); border-radius:6px; padding:20px; margin-bottom:18px; }
+  form{ display:flex; gap:8px; flex-wrap:wrap; }
+  input{ flex:1 1 220px; font-size:17px; padding:11px 12px; border:1px solid #C9CBCF; border-radius:4px; letter-spacing:.06em; text-transform:uppercase; }
+  button{ font-size:16px; padding:11px 18px; border:0; border-radius:4px; background:var(--guindo); color:#fff; cursor:pointer; }
+  .estado{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; padding:12px 14px; border-radius:4px; margin-bottom:16px; }
+  .ok .estado{ background:var(--okf); color:var(--ok); }
+  .mal .estado{ background:var(--malf); color:var(--mal); }
+  dl{ display:grid; grid-template-columns:max-content 1fr; gap:8px 16px; margin:0; font-size:15px; }
+  dt{ color:var(--plomo2); }
+  dd{ margin:0; font-weight:600; }
+  dd.nom{ font-family:Georgia, serif; font-size:19px; color:var(--texto); }
+  .nota{ font-size:12.5px; color:var(--plomo2); line-height:1.5; }
+  @media (max-width:480px){ dl{ grid-template-columns:1fr; gap:2px; } dd{ margin-bottom:8px; } .top .u{ font-size:15px; } }
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<header><div class="top">
+  <img src="logo.png" alt="Facultad de Ciencias Veterinarias">
+  <div><div class="u">Universidad Autónoma Gabriel René Moreno</div>
+  <div class="f">Facultad de Ciencias Veterinarias</div></div>
+</div></header>
+<main>
+  <h1>Verificación de certificados</h1>
+  <p class="sub">Campaña Departamental de Vacunación Antirrábica · 24 de octubre de 2026</p>
+
+  <div class="card">
+    <form id="f"><input id="c" placeholder="FCV26-XXXXXX" autocomplete="off" aria-label="Código de verificación"><button>Verificar</button></form>
+  </div>
+
+  <div class="card ok" id="ok" hidden>
+    <div class="estado">✔ Certificado válido</div>
+    <dl>
+      <dt>Otorgado a</dt><dd class="nom" id="n"></dd>
+      <dt id="rl">Registro universitario</dt><dd id="r"></dd>
+      <dt>Actividad</dt><dd>Brigadista Vacunador – Campaña Departamental de Vacunación Antirrábica (SEDES / Gobernación de Santa Cruz)</dd>
+      <dt>Centro de salud</dt><dd id="cs"></dd>
+      <dt>Fecha de la campaña</dt><dd>24 de octubre de 2026</dd>
+      <dt>Carga horaria</dt><dd>16 horas académicas de Extensión Universitaria e Interacción Social</dd>
+      <dt>Emitido</dt><dd>Santa Cruz de la Sierra, noviembre del 2026</dd>
+      <dt>Código</dt><dd id="cc"></dd>
+    </dl>
+  </div>
+
+  <div class="card mal" id="mal" hidden>
+    <div class="estado">✖ Código no encontrado</div>
+    <p class="nota">Revise que el código esté escrito exactamente como aparece en el certificado (por ejemplo FCV26-7KQ2MX). Si el problema persiste, comuníquese con la Dirección de Carrera de Medicina Veterinaria y Zootecnia.</p>
+  </div>
+
+  <p class="nota">Esta página confirma la autenticidad de los certificados emitidos por la Facultad de Ciencias Veterinarias. Los datos de cada certificado solo pueden consultarse con su código de verificación.</p>
+</main>
+<script src="datos.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const enc = s => new TextEncoder().encode(s);
+async function sha(s){ return new Uint8Array(await crypto.subtle.digest('SHA-256', enc(s))); }
+const hex = b => [...b].map(x => x.toString(16).padStart(2,'0')).join('');
+function norm(c){
+  c = (c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if (c.startsWith('FCV26')) c = c.slice(5);
+  return c ? 'FCV26-' + c : '';
+}
+async function verificar(raw){
+  const c = norm(raw);
+  $('ok').hidden = $('mal').hidden = true;
+  if (!c) return;
+  $('c').value = c;
+  try{
+    const id = hex(await sha('id|' + c)).slice(0,24);
+    const blob = (window.CERT_DATA||{})[id];
+    if (!blob) { $('mal').hidden = false; return; }
+    const raw8 = Uint8Array.from(atob(blob), ch => ch.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', await sha('key|' + c), 'AES-GCM', false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv: raw8.slice(0,12)}, key, raw8.slice(12));
+    const d = JSON.parse(new TextDecoder().decode(pt));
+    $('n').textContent = d.n; $('cs').textContent = d.c || '—'; $('cc').textContent = c;
+    $('r').textContent = d.r; $('r').hidden = $('rl').hidden = !d.r;
+    $('ok').hidden = false;
+  } catch(e){ $('mal').hidden = false; }
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); verificar($('c').value); history.replaceState(null,'','?c=' + norm($('c').value)); });
+const q = new URLSearchParams(location.search).get('c');
+if (q) verificar(q);
+</script>
+</body>
+</html>
